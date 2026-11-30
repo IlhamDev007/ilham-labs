@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <radialGradient id="bg-glow" cx="30%" cy="20%" r="85%">
+      <stop offset="0%" stop-color="#131C31"/>
+      <stop offset="100%" stop-color="#070B14"/>
+    </radialGradient>
+    <linearGradient id="brand-grad" x1="45" y1="23" x2="78" y2="77" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Deep obsidian squircle base -->
+  <rect width="100" height="100" rx="24" fill="url(#bg-glow)"/>
+  <rect x="1.5" y="1.5" width="97" height="97" rx="22.5" stroke="#232B42" stroke-width="2"/>
+
+  <!-- Precision "i" beacon node -->
+  <circle cx="30.5" cy="29.5" r="6.5" fill="#34D399"/>
+
+  <!-- Architectural "I" pillar -->
+  <rect x="24" y="43" width="13" height="34" rx="3.5" fill="#EDEFF7"/>
+
+  <!-- Architectural "L" ribbon in emerald-to-indigo gradient -->
+  <path d="M47 26.5A3.5 3.5 0 0 1 50.5 23H56.5A3.5 3.5 0 0 1 60 26.5V64H72.5A3.5 3.5 0 0 1 76 67.5V73.5A3.5 3.5 0 0 1 72.5 77H51A4 4 0 0 1 47 73V26.5Z" fill="url(#brand-grad)"/>
+</svg>

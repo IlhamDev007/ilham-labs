@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://ilhamlabs.vercel.app/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://ilhamlabs.vercel.app/assets/profile.webp</image:loc>
+      <image:title>Mohamed Ilham — Ilham Labs</image:title>
+      <image:caption>Portrait of Mohamed Ilham, Full-Stack Developer and AI/ML Engineer at Ilham Labs</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://ilhamlabs.vercel.app/assets/projects/brain-tumor-detection.webp</image:loc>
+      <image:title>Brain Tumor Detection from MRI — Ilham Labs</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://ilhamlabs.vercel.app/assets/projects/phishing-detection.webp</image:loc>
+      <image:title>Phish Lens — Ilham Labs</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://ilhamlabs.vercel.app/assets/projects/hospital-management.webp</image:loc>
+      <image:title>Hospital Management System — Ilham Labs</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://ilhamlabs.vercel.app/assets/projects/oceanview-reservation.webp</image:loc>
+      <image:title>OceanView Reservation System — Ilham Labs</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://ilhamlabs.vercel.app/assets/projects/hiclo.webp</image:loc>
+      <image:title>Hiclo Browser Extension — Ilham Labs</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://ilhamlabs.vercel.app/assets/projects/email-spam-detection.webp</image:loc>
+      <image:title>Spam Shield — Ilham Labs</image:title>
+    </image:image>
+  </url>
+</urlset>
