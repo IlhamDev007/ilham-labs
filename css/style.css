@@ -1286,12 +1286,21 @@ textarea:focus-visible {
 /* =========================================================
    PROJECTS — compact manual horizontal carousel + tilt cards
 ========================================================= */
+#projects.section {
+  content-visibility: visible;
+  contain-intrinsic-size: auto;
+}
+
 .projects-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
   margin-bottom: 24px;
+}
+
+.projects-head > div:first-child {
+  min-width: 0;
 }
 
 #projects .section-title {
@@ -1326,13 +1335,16 @@ textarea:focus-visible {
 }
 
 .projects-carousel {
+  --cards-per-view: 3;
+  --card-gap: 20px;
+  width: 100%;
   overflow-x: auto;
   overflow-y: visible;
   scroll-behavior: smooth;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  padding: 12px 2px 22px;
+  padding: 12px 0 22px;
   margin-top: -12px;
   -webkit-overflow-scrolling: touch;
 }
@@ -1344,8 +1356,8 @@ textarea:focus-visible {
 .projects-track {
   display: flex;
   align-items: stretch;
-  gap: 20px;
-  width: max-content;
+  gap: var(--card-gap);
+  width: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1355,8 +1367,9 @@ textarea:focus-visible {
 }
 
 .project-card {
-  flex: 0 0 300px;
-  width: 300px;
+  flex: 0 0 calc((100% - (var(--cards-per-view) - 1) * var(--card-gap)) / var(--cards-per-view));
+  width: calc((100% - (var(--cards-per-view) - 1) * var(--card-gap)) / var(--cards-per-view));
+  min-width: 0;
   scroll-snap-align: start;
   background: var(--surface);
   border-radius: 14px;
@@ -2081,6 +2094,11 @@ textarea:focus-visible {
     grid-template-columns: 1fr 1fr;
   }
 
+  .projects-carousel {
+    --cards-per-view: 2;
+    --card-gap: 18px;
+  }
+
   .contact-grid {
     grid-template-columns: 1fr;
     gap: 36px;
@@ -2220,15 +2238,6 @@ textarea:focus-visible {
     gap: 12px;
   }
 
-  .projects-track {
-    gap: 16px;
-  }
-
-  .project-card {
-    flex: 0 0 280px;
-    width: 280px;
-  }
-
   .cert-grid {
     grid-template-columns: 1fr;
   }
@@ -2337,6 +2346,13 @@ textarea:focus-visible {
   }
 }
 
+@media (max-width: 640px) {
+  .projects-carousel {
+    --cards-per-view: 1;
+    --card-gap: 16px;
+  }
+}
+
 @media (max-width: 480px) {
   .nav-inner {
     padding: 0 16px;
@@ -2414,9 +2430,15 @@ textarea:focus-visible {
     padding: 18px;
   }
 
+  #projects .section-title {
+    font-size: clamp(1.45rem, 6vw, 2.4rem);
+  }
+
+  .projects-nav {
+    gap: 8px;
+  }
+
   .project-card {
-    flex: 0 0 260px;
-    width: 260px;
     padding: 0 14px 14px;
   }
 

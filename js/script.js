@@ -48,15 +48,17 @@
   var projectsNext = document.getElementById("projectsNext");
 
   if (projectsCarousel && projectsTrack) {
-    var carouselStep = 320;
+    var carouselStep = 0;
     var carouselMaxScroll = 0;
     var carouselTicking = false;
 
     function measureCarousel() {
       var firstCard = projectsTrack.querySelector(".project-card");
-      var gap = parseFloat(getComputedStyle(projectsTrack).columnGap || getComputedStyle(projectsTrack).gap) || 20;
+      var styles = getComputedStyle(projectsTrack);
+      var gap = parseFloat(styles.columnGap || styles.gap) || 20;
       if (firstCard) {
-        carouselStep = firstCard.offsetWidth + gap;
+        var cardWidth = firstCard.getBoundingClientRect().width;
+        if (cardWidth > 0) carouselStep = cardWidth + gap;
       }
       carouselMaxScroll = Math.max(0, projectsCarousel.scrollWidth - projectsCarousel.clientWidth);
     }
@@ -65,7 +67,7 @@
       carouselTicking = false;
       var left = projectsCarousel.scrollLeft;
       if (projectsPrev) projectsPrev.disabled = left <= 2;
-      if (projectsNext) projectsNext.disabled = left >= carouselMaxScroll - 2;
+      if (projectsNext) projectsNext.disabled = carouselMaxScroll <= 2 || left >= carouselMaxScroll - 2;
     }
 
     function requestCarouselSync() {
@@ -75,17 +77,28 @@
       }
     }
 
+    function handleCarouselResize() {
+      var prevStep = carouselStep;
+      var prevLeft = projectsCarousel.scrollLeft;
+      measureCarousel();
+      if (prevLeft > 2 && prevStep > 0 && carouselStep > 0) {
+        var idx = Math.round(prevLeft / prevStep);
+        projectsCarousel.scrollTo({
+          left: Math.min(carouselMaxScroll, idx * carouselStep),
+          behavior: "auto"
+        });
+      }
+      requestCarouselSync();
+    }
+
     function scrollProjects(dir) {
       measureCarousel();
+      if (carouselStep <= 0) return;
       var current = projectsCarousel.scrollLeft;
-      var target = current + dir * carouselStep;
-      if (dir > 0) {
-        target = Math.round(target / carouselStep) * carouselStep;
-        if (carouselMaxScroll - target < carouselStep * 0.35) target = carouselMaxScroll;
-      } else {
-        target = Math.round(target / carouselStep) * carouselStep;
-        if (target < carouselStep * 0.35) target = 0;
-      }
+      var currentIdx = Math.round(current / carouselStep);
+      var target = (currentIdx + dir) * carouselStep;
+      if (carouselMaxScroll - target < carouselStep * 0.25) target = carouselMaxScroll;
+      if (target < carouselStep * 0.25) target = 0;
       target = Math.max(0, Math.min(carouselMaxScroll, target));
       projectsCarousel.scrollTo({
         left: target,
@@ -102,16 +115,14 @@
 
     projectsCarousel.addEventListener("scroll", requestCarouselSync, { passive: true });
     if ("ResizeObserver" in window) {
-      new ResizeObserver(function () {
-        measureCarousel();
-        requestCarouselSync();
-      }).observe(projectsCarousel);
+      new ResizeObserver(handleCarouselResize).observe(projectsCarousel);
     } else {
-      window.addEventListener("resize", function () {
-        measureCarousel();
-        requestCarouselSync();
-      }, { passive: true });
+      window.addEventListener("resize", handleCarouselResize, { passive: true });
     }
+    window.addEventListener("load", function () {
+      measureCarousel();
+      syncCarouselButtons();
+    });
 
     requestAnimationFrame(function () {
       measureCarousel();
