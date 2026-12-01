@@ -4,35 +4,119 @@
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var isTouchDevice = window.matchMedia("(hover: none)").matches;
 
-  /* Equal-width marquee groups loop at a gentle 24 pixels per second. */
-  var marqueeTrack = document.querySelector(".marquee-track");
-  var marqueeGroup = document.querySelector(".marquee-group");
-  if (marqueeTrack && marqueeGroup) {
-    function setMarqueeWidth(width) {
+  /* Equal-width marquee groups loop at steady pixels-per-second rates. */
+  function initMarqueeSpeed(track, group, cssVar, pxPerSec) {
+    if (!track || !group) return;
+    function setWidth(width) {
       if (width > 0) {
-        marqueeTrack.style.setProperty("--marquee-duration", width / 24 + "s");
+        track.style.setProperty(cssVar, width / pxPerSec + "s");
       }
     }
     if ("ResizeObserver" in window) {
       new ResizeObserver(function (entries) {
-        if (entries[0]) setMarqueeWidth(entries[0].contentRect.width);
-      }).observe(marqueeGroup);
+        if (entries[0]) setWidth(entries[0].contentRect.width);
+      }).observe(group);
     } else {
-      var updateMarqueeFallback = function () {
+      var updateFallback = function () {
         requestAnimationFrame(function () {
-          setMarqueeWidth(marqueeGroup.offsetWidth);
+          setWidth(group.offsetWidth);
         });
       };
-      updateMarqueeFallback();
-      window.addEventListener("resize", updateMarqueeFallback, { passive: true });
+      updateFallback();
+      window.addEventListener("resize", updateFallback, { passive: true });
     }
     if (document.fonts) {
       document.fonts.ready.then(function () {
         requestAnimationFrame(function () {
-          setMarqueeWidth(marqueeGroup.offsetWidth);
+          setWidth(group.offsetWidth);
         });
       });
     }
+  }
+
+  initMarqueeSpeed(
+    document.querySelector(".marquee-track"),
+    document.querySelector(".marquee-group"),
+    "--marquee-duration",
+    24
+  );
+
+  /* ---------- Projects manual horizontal carousel ---------- */
+  var projectsCarousel = document.getElementById("projectsCarousel");
+  var projectsTrack = document.getElementById("projectsTrack");
+  var projectsPrev = document.getElementById("projectsPrev");
+  var projectsNext = document.getElementById("projectsNext");
+
+  if (projectsCarousel && projectsTrack) {
+    var carouselStep = 320;
+    var carouselMaxScroll = 0;
+    var carouselTicking = false;
+
+    function measureCarousel() {
+      var firstCard = projectsTrack.querySelector(".project-card");
+      var gap = parseFloat(getComputedStyle(projectsTrack).columnGap || getComputedStyle(projectsTrack).gap) || 20;
+      if (firstCard) {
+        carouselStep = firstCard.offsetWidth + gap;
+      }
+      carouselMaxScroll = Math.max(0, projectsCarousel.scrollWidth - projectsCarousel.clientWidth);
+    }
+
+    function syncCarouselButtons() {
+      carouselTicking = false;
+      var left = projectsCarousel.scrollLeft;
+      if (projectsPrev) projectsPrev.disabled = left <= 2;
+      if (projectsNext) projectsNext.disabled = left >= carouselMaxScroll - 2;
+    }
+
+    function requestCarouselSync() {
+      if (!carouselTicking) {
+        carouselTicking = true;
+        requestAnimationFrame(syncCarouselButtons);
+      }
+    }
+
+    function scrollProjects(dir) {
+      measureCarousel();
+      var current = projectsCarousel.scrollLeft;
+      var target = current + dir * carouselStep;
+      if (dir > 0) {
+        target = Math.round(target / carouselStep) * carouselStep;
+        if (carouselMaxScroll - target < carouselStep * 0.35) target = carouselMaxScroll;
+      } else {
+        target = Math.round(target / carouselStep) * carouselStep;
+        if (target < carouselStep * 0.35) target = 0;
+      }
+      target = Math.max(0, Math.min(carouselMaxScroll, target));
+      projectsCarousel.scrollTo({
+        left: target,
+        behavior: reducedMotion ? "auto" : "smooth"
+      });
+    }
+
+    if (projectsPrev) {
+      projectsPrev.addEventListener("click", function () { scrollProjects(-1); });
+    }
+    if (projectsNext) {
+      projectsNext.addEventListener("click", function () { scrollProjects(1); });
+    }
+
+    projectsCarousel.addEventListener("scroll", requestCarouselSync, { passive: true });
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(function () {
+        measureCarousel();
+        requestCarouselSync();
+      }).observe(projectsCarousel);
+    } else {
+      window.addEventListener("resize", function () {
+        measureCarousel();
+        requestCarouselSync();
+      }, { passive: true });
+    }
+
+    requestAnimationFrame(function () {
+      measureCarousel();
+      syncCarouselButtons();
+    });
   }
 
   /* ---------- Scroll progress + scroll-to-top (single passive rAF listener) ---------- */
